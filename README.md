@@ -1,6 +1,6 @@
 # 🔥 Roast My Excuses - Backend API (MVP)
 
-📱 Voir le Repository Mobile : [Lien vers ton repo mobile](https://github.com/studio07ban/Roasty-Mobile.git)
+📱 Voir le Repository Mobile : [Lien vers le repo mobile](https://github.com/studio07ban/Roasty-Mobile.git)
 
 ---
 
@@ -74,7 +74,7 @@ Le cœur du système repose sur un double prompt (`services/grok.js`) :
 
 ```bash
 # Cloner le repo
-git clone https://github.com/HrodWolfS/roast-my-excuses-backend.git
+git clone https://github.com/studio07ban/Roasty-Backend.git
 cd roast-my-excuses-backend
 
 # Installer les dépendances

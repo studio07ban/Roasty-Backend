@@ -1,0 +1,111 @@
+const mongoose = require("mongoose");
+
+const { DAILY_FREE_LIMIT } = require("../config/constants");
+
+const UserSchema = new mongoose.Schema(
+  {
+    // --- Authentification ---
+    userName: {
+      type: String,
+      required: [true, "Un nom est necessaire"],
+      unique: true,
+      trim: true,
+    },
+    email: {
+      type: String,
+      required: [true, "L'email est requis"],
+      // ...
+    },
+    isPublic: {
+      type: Boolean,
+      default: true, 
+    },
+    passwordHash: {
+      type: String,
+      required: [true, "Le mot de passe est requis"],
+      minlength: 32, 
+    },
+
+    // --- Progression & Gamification ---
+    points: {
+      type: Number,
+      default: 0,
+      min: 0,
+      index: -1, 
+    },
+    level: {
+      type: Number,
+      default: 1,
+      min: 1,
+      max: 100,
+    },
+    streak: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    currentLeague: {
+      type: String,
+      enum: ["Bronze", "Silver", "Gold", "Diamond"],
+      default: "Bronze",
+    },
+
+    // ---  Social ---
+    friendCode: {
+      type: String,
+      unique: true,
+      uppercase: true,
+      match: [
+        /^[A-Z0-9]{6}$/,
+        "Le code ami doit faire 6 caractères alphanumériques",
+      ],
+      index: true, 
+    },
+    friends: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+      },
+    ],
+
+    // --- Monétisation & Quotas ---
+    subscriptionStatus: {
+      type: String,
+      enum: ["free", "premium"],
+      default: "free",
+    },
+    dailyTasksUsed: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    lastTaskResetDate: {
+      type: Date,
+      default: Date.now,
+    },
+    adCredits: {
+      type: Number,
+      default: 0,
+      min: 0, // Pas de crédits négatifs
+    },
+  },
+  {
+    timestamps: true, // Ajoute automatiquement createdAt et updatedAt
+  }
+);
+
+// --- LOGIQUE adCredit ---
+
+UserSchema.methods.canCreateTask = function () {
+  // Si Premium => Illimité
+  if (this.subscriptionStatus === "premium") return true;
+
+  // Si on a des Crédits Pubs en stock => Oui
+  if (this.adCredits > 0) return true;
+
+  // Sinon, on vérifie si on a dépassé le quota gratuit du jour
+  return this.dailyTasksUsed < DAILY_FREE_LIMIT;
+};
+
+// Export du modèle
+module.exports = mongoose.model("User", UserSchema);
